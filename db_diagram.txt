@@ -1,0 +1,261 @@
+// Use DBML to define your database structure
+// Docs: https://dbml.dbdiagram.io/docs
+// runsql.com
+
+enum client_status as ClientStatus {
+  active
+  deleted
+  suspended
+}
+
+Table Clients {
+  id integer [primary key]
+  username varchar [unique, not null]
+  password varchar [not null]
+  first_nm varchar
+  last_nm varchar
+  email varchar [unique]
+  phone_num varchar [unique]
+  status_str ClientStatus
+}
+
+Table Orders {
+  id integer [primary key]
+  client_id integer [not null, ref: > Clients.id]
+  total_price money [check: `total_price >= 0`]
+  created_at_dttm datetime2 [default: `now()`]
+  is_payed bool [default: false]
+  payed_at_dttm datetime2 [default: null]
+}
+
+Table OrderInfo {
+  order_id integer [not null, ref: > Orders.id]
+  product_id integer [not null, ref: > Products.id]
+  quantity int [default: 1]
+  total_price money [check: `total_price >= 0`]
+}
+
+enum product_category as Category {
+  food
+  accsessories
+  clothes
+}
+
+Table Products {
+  id integer [primary key]
+  product_nm varchar
+  description text 
+  category Category
+  price money [check: `price >= 0`]
+  rating numeric(3,2) [check: `rating >= 1 and rating <= 5`]
+}
+
+Table Comments {
+  id integer [primary key]
+  client_id integer [not null, ref: > Clients.id]
+  product_id integer [not null, ref: > Products.id]
+  review text 
+  rating numeric(3,2) [check: `rating >= 1 and rating <= 5`]
+}
+
+enum service_type as ServiceType {
+  vet
+  grooming
+  training
+}
+
+enum app_status as AppointmentStatus {
+  created
+  postponed
+  ended
+}
+
+Table Appointments {
+  id integer [primary key]
+  client_id integer [not null, ref: > Clients.id]
+  service_provider varchar
+  service_type ServiceType
+  created_at_dttm datetime2 [default: `now()`]
+  app_dttm datetime2 [not null]
+  updated_at_dttm datetime2 [default: null]
+  status AppointmentStatus
+}
+
+Table Favorites {
+  client_id integer [not null, ref: > Clients.id]
+  product_id integer [not null, ref: > Products.id]
+  created_at_dttm datetime2 [default: `now()`]
+}
+
+enum delivery_status as DeliveryStatus {
+  created
+  gathering
+  in_delivery
+  postponed
+  lost
+  delivered
+}
+
+Table Deliveries {
+  id integer [primary key]
+  client_id integer [not null, ref: > Clients.id]
+  order_id integer [not null, ref: > Orders.id]
+  provider varchar [not null]
+  address text [not null]
+  delivery_status DeliveryStatus
+  created_at_dttm datetime2 [default: `now()`]
+  updated_at_dttm datetime2 [default: null]
+}
+
+Table BankCards {
+  id integer [primary key]
+  client_id integer [not null, ref: > Clients.id]
+  credentials text
+  created_at_dttm datetime2 [default: `now()`]
+  is_active bool [default: true]
+}
+
+enum donation_interval as DonationInterval {
+  daily
+  weekly
+  monthly
+  annually
+}
+
+Table Donations {
+  id integer [primary key]
+  client_id integer [not null, ref: > Clients.id]
+  receiver varchar [not null]
+  donation_interval DonationInterval
+  amount money [not null, check: `amount > 0.00`]
+}// Use DBML to define your database structure
+// Docs: https://dbml.dbdiagram.io/docs
+// runsql.com
+
+enum client_status as ClientStatus {
+  active
+  deleted
+  suspended
+}
+
+Table Clients {
+  id integer [primary key]
+  username varchar [unique, not null]
+  password varchar [not null]
+  first_nm varchar
+  last_nm varchar
+  email varchar [unique]
+  phone_num varchar [unique]
+  status_str ClientStatus
+}
+
+Table Orders {
+  id integer [primary key]
+  client_id integer [not null, ref: > Clients.id]
+  total_price money [check: `total_price >= 0`]
+  created_at_dttm datetime2 [default: `now()`]
+  is_payed bool [default: false]
+  payed_at_dttm datetime2 [default: null]
+}
+
+Table OrderInfo {
+  order_id integer [not null, ref: > Orders.id]
+  product_id integer [not null, ref: > Products.id]
+  quantity int [default: 1]
+  total_price money [check: `total_price >= 0`]
+}
+
+enum product_category as Category {
+  food
+  accsessories
+  clothes
+}
+
+Table Products {
+  id integer [primary key]
+  product_nm varchar
+  description text 
+  category Category
+  price money [check: `price >= 0`]
+  rating numeric(3,2) [check: `rating >= 1 and rating <= 5`]
+}
+
+Table Comments {
+  id integer [primary key]
+  client_id integer [not null, ref: > Clients.id]
+  product_id integer [not null, ref: > Products.id]
+  review text 
+  rating numeric(3,2) [check: `rating >= 1 and rating <= 5`]
+}
+
+enum service_type as ServiceType {
+  vet
+  grooming
+  training
+}
+
+enum app_status as AppointmentStatus {
+  created
+  postponed
+  ended
+}
+
+Table Appointments {
+  id integer [primary key]
+  client_id integer [not null, ref: > Clients.id]
+  service_provider varchar
+  service_type ServiceType
+  created_at_dttm datetime2 [default: `now()`]
+  app_dttm datetime2 [not null]
+  updated_at_dttm datetime2 [default: null]
+  status AppointmentStatus
+}
+
+Table Favorites {
+  client_id integer [not null, ref: > Clients.id]
+  product_id integer [not null, ref: > Products.id]
+  created_at_dttm datetime2 [default: `now()`]
+}
+
+enum delivery_status as DeliveryStatus {
+  created
+  gathering
+  in_delivery
+  postponed
+  lost
+  delivered
+}
+
+Table Deliveries {
+  id integer [primary key]
+  client_id integer [not null, ref: > Clients.id]
+  order_id integer [not null, ref: > Orders.id]
+  provider varchar [not null]
+  address text [not null]
+  delivery_status DeliveryStatus
+  created_at_dttm datetime2 [default: `now()`]
+  updated_at_dttm datetime2 [default: null]
+}
+
+Table BankCards {
+  id integer [primary key]
+  client_id integer [not null, ref: > Clients.id]
+  credentials text
+  created_at_dttm datetime2 [default: `now()`]
+  is_active bool [default: true]
+}
+
+enum donation_interval as DonationInterval {
+  daily
+  weekly
+  monthly
+  annually
+}
+
+Table Donations {
+  id integer [primary key]
+  client_id integer [not null, ref: > Clients.id]
+  receiver varchar [not null]
+  donation_interval DonationInterval
+  amount money [not null, check: `amount > 0.00`]
+}

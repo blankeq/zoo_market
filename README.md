@@ -1,5 +1,22 @@
 # «Зоология Онлайн» - интернет-магазин и сервисная платформа для владельцев животных
 
+## Содержание
+
+- [Краткое описание](#краткое-описание)
+- [Бизнес-контекст](#бизнес-контекст)
+- [Цели и ожидания](#цели-и-ожидания)
+- [Пользователи и участники](#пользователи-и-участники)
+- [Функциональный объём и этапы развития](#функциональный-объём-и-этапы-развития)
+- [Функциональные требования](#функциональные-требования)
+- [Нефункциональные требования](#нефункциональные-требования)
+- [Предпосылки и вопросы для уточнения](#предпосылки-и-вопросы-для-уточнения)
+- [Use Case диаграмма](#uml-сценарии-использования)
+- [C4 диаграмма](#c4-целевая-архитектура)
+- [ERD диаграмма БД](#erd-схема-базы-данных)
+- [OpenAPI спецификация](#openapi-спецификация)
+- [BPMN диаграммы](#bpmn-бизнес-процессы)
+- [Sequence Diagram'ы](#sequence-diagram-сценарии-использования)
+
 ## Краткое описание
 
 «Зоология Онлайн» - проект цифрового канала продаж сети зоомагазинов «Зоология» и развития связанных с заботой о животных услуг. Первая версия - веб-сайт с каталогом и онлайн-оплатой; мобильное приложение рассматривается как возможный следующий этап.
@@ -13,7 +30,7 @@
 - **Опыт онлайн-продаж:** около 6 месяцев через социальные сети и мессенджеры.
 - **Текущая клиентская база:** около 1,500 человек; данные ведутся в Excel, идентификатор клиента - номер телефона.
 - **Целевое расширение:** выход на рынок Центральной России.
-- **Ориентировочный бюджет:** 15–20 млн рублей.
+- **Ориентировочный бюджет:** 15-20 млн рублей.
 - **Горизонт развития:** до 2 лет.
 
 ## Цели и ожидания
@@ -92,3 +109,248 @@
 ### Уровень 2 - контейнеры
 
 ![C4-диаграмма уровень 2](c4-2.png)
+
+## ERD: схема базы данных
+
+Полный код для схемы БД лежит ---> [<u>**ТУТ**</u>](db_diagram.txt)
+
+![Схема БД](db_scheme.png)
+
+## OpenAPI спецификация
+
+Полный код спецификации представлен ---> [<u>**ТУТ (YAML)**</u>](api_specs.yaml) или [<u>**ТУТ (JSON)**</u>](api_specs.json) (для удобного просмотра нужно импортировать в Swagger Editor)
+
+### YAML-файл (сниппет)
+
+```yaml
+***
+/orders/{orderId}/delivery:
+    get:
+      tags:
+        - delivery
+      summary: Get order delivery
+      description: Delivery info by order
+      operationId: getOrderDelivery
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Delivery'
+        '400':
+          description: Invalid order ID
+        '403':
+          description: Not authorized
+        '404':
+          description: Delivery not found
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    patch:
+      tags:
+        - delivery
+      summary: Update order delivery
+      description: Update delivery info or status by order ID
+      operationId: updateOrderDelivery
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: orderId
+          in: path
+          description: ID of order
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        description: Fields to update
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeliveryUpdate'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Delivery'
+        '400':
+          description: Invalid delivery data
+        '403':
+          description: Not authorized to update delivery
+        '404':
+          description: Delivery not found
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+***
+***
+***
+schemas:
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 10
+        username:
+          type: string
+          example: theUser
+        firstName:
+          type: string
+          example: John
+        lastName:
+          type: string
+          example: James
+        email:
+          type: string
+          example: john@email.com
+        password:
+          type: string
+          example: '12345'
+        phone:
+          type: string
+          example: '12345'
+        favoritePet:
+          type: string
+          example: Elephant
+        status:
+          type: string
+          description: user's profile status
+          enum:
+            - active
+            - deleted
+            - suspended
+      required:
+        - id
+        - username
+        - password
+***
+```
+
+### JSON-файл (сниппет)
+
+```json
+***
+"/orders/{orderId}/payment": {
+      "post": {
+        "tags": [
+          "payment"
+        ],
+        "summary": "Pay order",
+        "description": "Online payment only",
+        "operationId": "payOrder",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "orderId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "Payment data",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaymentRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid payment"
+          },
+          "403": {
+            "description": "Not authorized"
+          },
+          "404": {
+            "description": "Order not found"
+          },
+          "409": {
+            "description": "Already paid or cannot pay"
+          },
+          "default": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+***
+***
+***
+"ProductCategory": {
+        "type": "string",
+        "enum": [
+          "food",
+          "accsessories",
+          "clothes"
+        ]
+      },
+***
+```
+
+## BPMN: бизнес-процессы
+
+### Добавление объявления на маркетплейс
+
+![BPMN диаграмма создание объявления](bpmn-1.png)
+
+### Создание заказа
+
+![BPMN диаграмма создание заказа](bpmn-2.png)
+
+## Sequence Diagram: сценарии использования
+
+### Запись в ветклинику
+
+![Sequence диаграмма запись в ветклинику](seq_diagram_1.png)
+
+### Пожертвования
+
+![Sequence диаграмма пожертвования](seq_diagram_2.png)
